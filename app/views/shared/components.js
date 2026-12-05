@@ -39,6 +39,8 @@ function makeHead(title = "NBA -> Todoist Schedule Import") {
 				src="https://kit.fontawesome.com/caba6ce64c.js"
 				crossorigin="anonymous"
 			></script>
+			<!-- Vercel Web Analytics (cookieless, ~1 KB, loads after the page) -->
+			<script defer src="/_vercel/insights/script.js"></script>
 		</head>`;
 }
 
