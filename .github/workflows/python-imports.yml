@@ -1,0 +1,39 @@
+# Smoke test for the Python scraper (scrape/): builds the venv from
+# scrape/requirements.txt the same way upkeep does locally (uv, Python from
+# scrape/.python-version), then checks every third-party package the code
+# imports still loads. Catches broken dependency updates; not a behavior test.
+name: Python imports
+
+on:
+    push:
+        branches: [main]
+        paths:
+            [
+                "scrape/**",
+                ".github/scripts/check_python_imports.py",
+                ".github/workflows/python-imports.yml",
+            ]
+    pull_request:
+        paths:
+            [
+                "scrape/**",
+                ".github/scripts/check_python_imports.py",
+                ".github/workflows/python-imports.yml",
+            ]
+    workflow_dispatch:
+
+jobs:
+    imports:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: scrape
+        steps:
+            - uses: actions/checkout@v7
+            - uses: astral-sh/setup-uv@v10.2.0 # this action only tags full versions
+            - name: Create the venv (Python version from scrape/.python-version)
+              run: |
+                  uv venv --managed-python .venv
+                  uv pip install --python .venv/bin/python -r requirements.txt
+            - name: Check that every imported package loads
+              run: .venv/bin/python ../.github/scripts/check_python_imports.py .
